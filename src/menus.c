@@ -30,6 +30,7 @@ int menus_extoque(){
     printf("------------------");
     printf("Qual opição: ");
     scanf("%i",&opcao);
+    getchar();
 
     return 0;
 }
@@ -46,6 +47,7 @@ int menus_clientes(){int opcao;
     printf("------------------");
     printf("Qual opição: ");
     scanf("%i",&opcao);
+    getchar();
 }
 int menus_vendas(){
 
@@ -59,4 +61,5 @@ int menus_vendas(){
     printf("------------------");
     printf("Qual opição: ");
     scanf("%i",&opcao);
+    getchar();
 }
