@@ -4,6 +4,7 @@
 #include "../include/arquivos.h"
 #include "../include/relatorios.h"
 #include "../include/consultas.h"
+#include "../include/conf.h"
 
 int main()
 {
@@ -22,13 +23,14 @@ int main()
 
     string nome_cliente;
     no_cliente_t *cliente = NULL;    
+    uint8_t id_cliente;
 
     limpar_tela();
     
     // Ler dados dos arquivos binários
     ler_dados_peixes(&lista_peixes);
     ler_dados_clientes(&lista_clientes);
-    // ler_dados_vendas(&lista_vendas);
+    ler_dados_vendas(&lista_vendas);
 
     do {
         limpar_tela();
@@ -99,15 +101,25 @@ int main()
                                     fgets(nome_cliente, T_STR, stdin);
                                     retirar_enter(nome_cliente);
                                     formatar_maiuscula(nome_cliente);
+                                    #if LOCALIZAR_RECURSIVA == ON
+                                    cliente = localizar_cliente_por_nome_recursiva(nome_cliente, lista_clientes.primeiro);
+                                    if (!cliente) {
+                                        printf("O cliente %s não está cadastrado!\n", nome_cliente);
+                                        mostrar_mensagem("Pressione ENTER para continuar");
+                                        break;
+                                    }
+                                    #else
                                     cliente = localizar_cliente_por_nome(nome_cliente, lista_clientes.primeiro);
                                     if (!cliente) {
                                         printf("O cliente %s não está cadastrado!\n", nome_cliente);
                                         mostrar_mensagem("Pressione ENTER para continuar");
                                         break;
                                     }
+                                    #endif
                                     limpar_tela();
                                     mostrar_dados_cliente(cliente->cliente, stdout);
                                     mostrar_mensagem("Pressione ENTER para continuar");
+
                                     break;
 
                             case 5: break;
@@ -140,10 +152,30 @@ int main()
                         opc_menu_vendas = menu_vendas();
 
                         switch (opc_menu_vendas) {
-                            case 1: break;
-                            case 2: break;
-                            case 3: break;
+
+                            case 1: inserir_no_lista_venda(&lista_vendas, criar_novo_no_venda(criar_nova_venda(lista_clientes.primeiro, lista_peixes.primeiro)));
+                                    break;
+
+                            case 2: printf("Qual o id cliente? ");
+                                    scanf("%hhu", &id_cliente);
+                                    getchar();
+                                    if (verificar_cliente(lista_clientes.primeiro, id_cliente)) {
+                                        limpar_tela();
+                                        listar_vendas_por_cliente(lista_vendas.primeiro, id_cliente);
+                                        mostrar_mensagem("Pressione ENTER para continuar");
+                                    }
+                                    else {
+                                        mostrar_mensagem("Cliente não encontrado. Pressione ENTER para continuar");
+                                    }
+                                    break;
+
+                            case 3: limpar_tela();
+                                    listar_vendas(lista_vendas.primeiro);
+                                    mostrar_mensagem("Pressione ENTER para continuar");
+                                    break;
                             case 4: break;
+
+                            case 5: break;
                         }
 
                     } while (opc_menu_vendas != 0);
@@ -155,7 +187,7 @@ int main()
     // Salvar dados
     salvar_dados_peixes(lista_peixes.primeiro);
     salvar_dados_clientes(lista_clientes.primeiro);
-    //salvar_dados_vendas(lista_vendas.primeiro);
+    salvar_dados_vendas(lista_vendas.primeiro);
 
     return 0;
 }

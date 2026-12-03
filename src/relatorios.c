@@ -21,7 +21,11 @@ void mostrar_dados_cliente(cliente_t cliente, FILE *fp)
 
 void mostrar_dados_venda(venda_t venda, FILE *fp)
 {
-
+    fprintf(fp, "Identificação.......: %hhu\n", venda.id);
+    fprintf(fp, "Cliente.............: %hhu\n", venda.id_cliente);
+    fprintf(fp, "Produto.............: %hhu\n", venda.id_peixe);
+    fprintf(fp, "Quantidade..........: %.2f\n", venda.quantidade);
+    fprintf(fp, "Custo...............: %.2f\n\n", venda.custo);    
 }
 
 // Relatórios
@@ -46,4 +50,13 @@ void listar_vendas(no_venda_t *lista)
     for (lista; lista != NULL; lista = lista->prox) {
         mostrar_dados_venda(lista->venda, stdout);
     }
+}
+
+void listar_vendas_por_cliente(no_venda_t *lista, uint8_t id_cliente)
+{
+    for (lista; lista != NULL; lista = lista->prox) {
+        if (lista->venda.id_cliente == id_cliente) {
+            mostrar_dados_venda(lista->venda, stdout);
+        }
+    }    
 }
